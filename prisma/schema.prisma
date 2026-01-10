@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  image     String?
+  posts     Post[]
+  followers Follow[] @relation("followers")
+  following Follow[] @relation("following")
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  content   String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+}
+
+model Follow {
+  id            String @id @default(cuid())
+  followerId    String
+  follower      User   @relation("following", fields: [followerId], references: [id])
+  followingId   String
+  followingUser User   @relation("followers", fields: [followingId], references: [id])
+  createdAt     DateTime @default(now())
+  @@unique([followerId, followingId])
+}

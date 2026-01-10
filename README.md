@@ -27,8 +27,16 @@ Quickstart — local setup
 
 Notes
 - The repo uses credential-based NextAuth (see `app/api/auth/[...nextauth]/route.ts`) and a simple credential register endpoint at `app/api/auth/register`.
-- Trending feed is implemented at `app/api/feed` (uses tag velocity in last 24h).
+- Trending feed is implemented at `app/api/feed` (uses tag velocity in last 24h). The route returns `{ topTags, posts }` and supports `?type=friends` for following-only feed.
+- Follow/unfollow endpoints: POST/DELETE `app/api/users/follow` and follow status `app/api/users/follow/status`.
 - To seed a user, use the register endpoint or create directly via Prisma client.
+
+Quick verification steps
+1) Start Postgres and set `DATABASE_URL` then run `npx prisma migrate dev --name init` and `npm run dev`.
+2) Register a user: POST `/api/auth/register` with { username, email, password }.
+3) Sign in at `/login` and create posts at `/feed` (use tags to test trending).
+4) Use Follow button on a post author to follow/unfollow; verify followers via GET `/api/users/follow?type=followers&username=<user>`.
+5) Check trending: GET `/api/feed` and view `topTags` and `posts`.
 
 Design note — AI discovery layer (no code yet)
 
